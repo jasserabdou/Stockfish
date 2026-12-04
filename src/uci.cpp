@@ -83,7 +83,7 @@ void UCIEngine::init_search_update_listeners() {
     engine.set_on_update_no_moves([](const auto& i) { on_update_no_moves(i); });
     engine.set_on_update_full(
       [this](const auto& i) { on_update_full(i, engine.get_options()["UCI_ShowWDL"]); });
-    engine.set_on_start([]() {});
+    engine.set_on_start([]() { });
     engine.set_on_bestmove([](const auto& bm, const auto& p) { on_bestmove(bm, p); });
     engine.set_on_verify_network([](const auto& s) { print_info_string(s); });
 }
@@ -228,7 +228,8 @@ Search::LimitsType UCIEngine::parse_limits(std::istream& is) {
     }
 
     // Sanitize negative time values, zero for stm means no TM
-    for (auto* t : {&limits.time[WHITE], &limits.time[BLACK], &limits.movetime})
+    for (auto* t : {&limits.time[WHITE], &limits.time[BLACK], &limits.inc[WHITE],
+                    &limits.inc[BLACK], &limits.movetime})
         if (*t < 0)
             *t = 1;
 
@@ -321,11 +322,11 @@ void UCIEngine::benchmark(std::istream& args) {
     std::string token;
     u64         cnt = 1;
 
-    engine.set_on_update_full([](const auto&) {});
-    engine.set_on_iter([](const auto&) {});
-    engine.set_on_update_no_moves([](const auto&) {});
-    engine.set_on_bestmove([](const auto&, const auto&) {});
-    engine.set_on_verify_network([](const auto&) {});
+    engine.set_on_update_full([](const auto&) { });
+    engine.set_on_iter([](const auto&) { });
+    engine.set_on_update_no_moves([](const auto&) { });
+    engine.set_on_bestmove([](const auto&, const auto&) { });
+    engine.set_on_verify_network([](const auto&) { });
 
     Benchmark::BenchmarkSetup setup = Benchmark::setup_benchmark(args);
 
@@ -499,12 +500,20 @@ u64 UCIEngine::perft(const Search::LimitsType& limits) {
 void UCIEngine::position(std::istringstream& is) {
     std::string token, fen;
 
-    is >> token;
+    if (!(is >> token))
+    {
+        terminate_on_critical_error("Invalid position command: missing position.");
+        return;
+    }
 
     if (token == "startpos")
     {
         fen = StartFEN;
-        is >> token;  // Consume the "moves" token, if any
+        if (is >> token && token != "moves")
+        {
+            terminate_on_critical_error("Invalid position command: expected 'moves'.");
+            return;
+        }
     }
     else if (token == "fen")
         while (is >> token && token != "moves")

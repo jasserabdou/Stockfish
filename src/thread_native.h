@@ -21,6 +21,8 @@
 
 #ifdef _MSC_VER
     #include <thread>
+    #include <system_error>
+    #include <utility>
 #else
     #include <pthread.h>
     #include <cstdlib>
@@ -53,9 +55,12 @@ using NativeThread = std::thread;
 
 template<class Function, class... Args>
 NativeThread create_native_thread(NativeThreadOptions options, Function&& fun, Args&&... args) {
-    // TODO: implement fallible thread creation for MSVC
     (void) options;
-    return NativeThread(std::forward<Function>(fun), std::forward<Args>(args)...);
+    try
+    {
+        return NativeThread(std::forward<Function>(fun), std::forward<Args>(args)...);
+    } catch (const std::system_error&)
+    { return NativeThread(); }
 }
 
 #else
@@ -71,7 +76,7 @@ struct ThreadCallable final: ThreadCallableBase {
     std::tuple<Args...> args_;
     ThreadCallable(F&& f, Args&&... args) :
         func_(std::forward<F>(f)),
-        args_(std::make_tuple(std::forward<Args>(args)...)) {}
+        args_(std::make_tuple(std::forward<Args>(args)...)) { }
     void run() override { std::apply(func_, args_); }
 };
 

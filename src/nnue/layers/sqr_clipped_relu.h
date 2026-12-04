@@ -64,6 +64,7 @@ class SqrClippedReLU {
     usize get_content_hash() const {
         usize h = 0;
         hash_combine(h, get_hash_value(0));
+        hash_combine(h, WeightScaleBitsLocal);
         return h;
     }
 

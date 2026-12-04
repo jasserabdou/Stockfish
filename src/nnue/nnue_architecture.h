@@ -147,7 +147,7 @@ struct NetworkArchitecture {
         hash_combine(h, ac_sqr_0.get_content_hash());
         hash_combine(h, ac_0.get_content_hash());
         hash_combine(h, fc_1.get_content_hash());
-        // hash_combine(h, ac_sqr_1.get_content_hash()); TODO
+        hash_combine(h, ac_sqr_1.get_content_hash());
         hash_combine(h, ac_1.get_content_hash());
         hash_combine(h, fc_2.get_content_hash());
         hash_combine(h, get_hash_value());

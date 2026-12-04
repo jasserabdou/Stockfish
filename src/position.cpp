@@ -500,7 +500,10 @@ std::optional<PositionSetError> Position::set(const string& fenStr, bool isChess
 
         if (rooks)
         {
-            Square rsq = upper == 'K' ? msb(rooks) : lsb(rooks);
+            Square         rsq = upper == 'K' ? msb(rooks) : lsb(rooks);
+            CastlingRights cr  = c & (file_of(ksq) < file_of(rsq) ? KING_SIDE : QUEEN_SIDE);
+            if (st->castlingRights & cr)
+                return PositionSetError("Invalid FEN. Duplicate castling right.");
             set_castling_right(c, rsq);
         }
     }
@@ -758,9 +761,9 @@ void Position::update_slider_blockers(Color c) const {
     st->pinners[~c]        = 0;
 
     // Snipers are sliders that attack 's' when a piece and other snipers are removed
-    Bitboard snipers = ((attacks_bb(ROOK, ksq) & pieces(QUEEN, ROOK))
-                        | (attacks_bb(BISHOP, ksq) & pieces(QUEEN, BISHOP)))
-                     & pieces(~c);
+    Bitboard snipers   = ((attacks_bb(ROOK, ksq) & pieces(QUEEN, ROOK))
+                          | (attacks_bb(BISHOP, ksq) & pieces(QUEEN, BISHOP)))
+                       & pieces(~c);
     Bitboard occupancy = pieces() ^ snipers;
 
     while (snipers)
@@ -1323,15 +1326,15 @@ void Position::update_piece_threats(Piece               pc,
         return;
     }
 
-    const Bitboard threatTargets = pt == PAWN                 ? pieces(KNIGHT, ROOK)
-                                 : pt == BISHOP || pt == ROOK ? pieces(PAWN, KNIGHT, BISHOP, ROOK)
-                                                              : occupiedNoK;
-    Bitboard       threatened    = (pt == BISHOP  ? bAttacks
-                                    : pt == ROOK  ? rAttacks
-                                    : pt == QUEEN ? sliderAttacks
-                                                  : attacks_bb(pt, s, color_of(pc)))
-                        & threatTargets;
-    Bitboard incomingThreats = attacks_bb(KNIGHT, s) & pieces(KNIGHT);
+    const Bitboard threatTargets   = pt == PAWN                 ? pieces(KNIGHT, ROOK)
+                                   : pt == BISHOP || pt == ROOK ? pieces(PAWN, KNIGHT, BISHOP, ROOK)
+                                                                : occupiedNoK;
+    Bitboard       threatened      = (pt == BISHOP  ? bAttacks
+                                      : pt == ROOK  ? rAttacks
+                                      : pt == QUEEN ? sliderAttacks
+                                                    : attacks_bb(pt, s, color_of(pc)))
+                                   & threatTargets;
+    Bitboard       incomingThreats = attacks_bb(KNIGHT, s) & pieces(KNIGHT);
 
     if (pt == KNIGHT || pt == ROOK)
         incomingThreats |= (attacks_bb(PAWN, s, WHITE) & pieces(BLACK, PAWN))

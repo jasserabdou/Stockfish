@@ -43,11 +43,21 @@ void OptionsMap::add_info_listener(InfoListener&& message_func) { info = std::mo
 void OptionsMap::setoption(std::istringstream& is) {
     std::string token, name, value;
 
-    is >> token;  // Consume the "name" token
+    if (!(is >> token) || token != "name")
+    {
+        sync_cout << "Invalid setoption command: missing 'name'" << sync_endl;
+        return;
+    }
 
     // Read the option name (can contain spaces)
     while (is >> token && token != "value")
         name += (name.empty() ? "" : " ") + token;
+
+    if (name.empty())
+    {
+        sync_cout << "Invalid setoption command: missing option name" << sync_endl;
+        return;
+    }
 
     // Read the option value (can contain spaces)
     while (is >> token)
@@ -100,7 +110,7 @@ Option::Option(bool v, OnChange f) :
 
 Option::Option(OnChange f) :
     type("button"),
-    on_change(std::move(f)) {}
+    on_change(std::move(f)) { }
 
 Option::Option(int v, int minv, int maxv, OnChange f) :
     type("spin"),
