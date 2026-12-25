@@ -203,7 +203,7 @@ struct SharedState {
         threads(threadPool),
         tt(transpositionTable),
         sharedHistories(sharedHists),
-        network(net) {}
+        network(net) { }
 
     const OptionsMap&                                        options;
     ThreadPool&                                              threads;
@@ -286,7 +286,7 @@ class SearchManager {
 
 
     SearchManager(const UpdateContext& updateContext) :
-        updates(updateContext) {}
+        updates(updateContext) { }
 
     void check_time(Search::Worker& worker);
 

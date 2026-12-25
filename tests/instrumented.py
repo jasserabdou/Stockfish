@@ -69,7 +69,13 @@ def postfix_check(output):
 
 
 def Stockfish(*args, expect_failure=False, **kwargs):
-    return Engine(get_prefix(expect_failure), get_path(), *args, expect_failure=expect_failure, **kwargs)
+    return Engine(
+        get_prefix(expect_failure),
+        get_path(),
+        *args,
+        expect_failure=expect_failure,
+        **kwargs,
+    )
 
 
 class TestCLI(metaclass=OrderedClassMembers):
@@ -284,7 +290,11 @@ class TestInteractive(metaclass=OrderedClassMembers):
 
             if output.startswith("info depth"):
                 # ignore mid-search updates for deep searches
-                if "currmove" in output or "upperbound" in output or "lowerbound" in output:
+                if (
+                    "currmove" in output
+                    or "upperbound" in output
+                    or "lowerbound" in output
+                ):
                     return False
 
                 match = re.match(r"info depth (\d+) ", output)
@@ -309,6 +319,7 @@ class TestInteractive(metaclass=OrderedClassMembers):
             return False
 
         self.stockfish.check_output(callback)
+
     def test_go_depth_3_with_mismatched_clock(self):
         self.stockfish.send_command("ucinewgame")
         self.stockfish.send_command("position startpos")
@@ -601,6 +612,7 @@ class TestSyzygy(metaclass=OrderedClassMembers):
         self.stockfish.expect("bestmove *")
         self.stockfish.send_command("setoption name Syzygy50MoveRule value true")
 
+
 class TestCastlingRightsSanitization(metaclass=OrderedClassMembers):
     def beforeAll(self):
         self.stockfish = Stockfish()
@@ -618,42 +630,54 @@ class TestCastlingRightsSanitization(metaclass=OrderedClassMembers):
         self.stockfish.send_command("position fen 4k3/8/8/8/8/8/4K3/R6R w KQ - 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*4k3/8/8/8/8/8/4K3/R6R w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*4k3/8/8/8/8/8/4K3/R6R w - - 0 1"
+        )
 
     # Invalid black king rank
     def test_position_2(self):
         self.stockfish.send_command("position fen r6r/4k3/8/8/8/8/8/4K3 w kq - 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*r6r/4k3/8/8/8/8/8/4K3 w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*r6r/4k3/8/8/8/8/8/4K3 w - - 0 1"
+        )
 
     # Invalid white king file
     def test_position_3(self):
         self.stockfish.send_command("position fen 4k3/8/8/8/8/8/8/R6K w Q - 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*4k3/8/8/8/8/8/8/R6K w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*4k3/8/8/8/8/8/8/R6K w - - 0 1"
+        )
 
     # Invalid black king file
     def test_position_4(self):
         self.stockfish.send_command("position fen k6r/8/8/8/8/8/8/4K3 w k - 0 1")
-        self.stockfish.send_command("d");
+        self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k6r/8/8/8/8/8/8/4K3 w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k6r/8/8/8/8/8/8/4K3 w - - 0 1"
+        )
 
     # Invalid white rook placement
     def test_position_5(self):
         self.stockfish.send_command("position fen 4k3/8/8/8/8/8/7R/4K3 w K - 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*4k3/8/8/8/8/8/7R/4K3 w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*4k3/8/8/8/8/8/7R/4K3 w - - 0 1"
+        )
 
     # Invalid black rook placement
     def test_position_6(self):
         self.stockfish.send_command("position fen 4k3/r7/8/8/8/8/8/4K3 w q - 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*4k3/r7/8/8/8/8/8/4K3 w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*4k3/r7/8/8/8/8/8/4K3 w - - 0 1"
+        )
 
     # Invalid white rook placement chess960
     def test_position_7(self):
@@ -661,7 +685,9 @@ class TestCastlingRightsSanitization(metaclass=OrderedClassMembers):
         self.stockfish.send_command("position fen 4k3/8/8/8/8/8/8/4K2R w G - 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*4k3/8/8/8/8/8/8/4K2R w - - 0 1")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*4k3/8/8/8/8/8/8/4K2R w - - 0 1"
+        )
 
         self.stockfish.setoption("UCI_Chess960", "false")
 
@@ -670,10 +696,13 @@ class TestCastlingRightsSanitization(metaclass=OrderedClassMembers):
         self.stockfish.setoption("UCI_Chess960", "true")
         self.stockfish.send_command("position fen r3k3/8/8/8/8/8/8/4K3 w c - 0 1")
         self.stockfish.send_command("d")
-        
-        self.stockfish.expect_for_line_matching("Fen*", "*r3k3/8/8/8/8/8/8/4K3 w - - 0 1")
+
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*r3k3/8/8/8/8/8/8/4K3 w - - 0 1"
+        )
 
         self.stockfish.setoption("UCI_Chess960", "false")
+
 
 class TestEnPassantSanitization(metaclass=OrderedClassMembers):
     def beforeAll(self):
@@ -688,73 +717,99 @@ class TestEnPassantSanitization(metaclass=OrderedClassMembers):
         self.stockfish.clear_output()
 
     def test_position_1(self):
-        self.stockfish.send_command("position fen rnbqkbnr/ppp1p1pp/5p2/3pP3/8/8/PPPP1PPP/RNBQKBNR w kq d6 0 3")
+        self.stockfish.send_command(
+            "position fen rnbqkbnr/ppp1p1pp/5p2/3pP3/8/8/PPPP1PPP/RNBQKBNR w kq d6 0 3"
+        )
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*rnbqkbnr/ppp1p1pp/5p2/3pP3/8/8/PPPP1PPP/RNBQKBNR w kq d6 0 3*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*rnbqkbnr/ppp1p1pp/5p2/3pP3/8/8/PPPP1PPP/RNBQKBNR w kq d6 0 3*"
+        )
 
     def test_position_2(self):
         self.stockfish.send_command("position fen k7/8/8/1pP5/2K5/8/8/8 w - b6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k7/8/8/1pP5/2K5/8/8/8 w - b6 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k7/8/8/1pP5/2K5/8/8/8 w - b6 0 1*"
+        )
 
     def test_position_3(self):
         self.stockfish.send_command("position fen k1r5/8/8/1pP5/2K5/8/8/8 w - b6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k1r5/8/8/1pP5/2K5/8/8/8 w - - 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k1r5/8/8/1pP5/2K5/8/8/8 w - - 0 1*"
+        )
 
     def test_position_4(self):
         self.stockfish.send_command("position fen k1r5/8/8/1pP5/8/2K5/8/8 w - b6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k1r5/8/8/1pP5/8/2K5/8/8 w - - 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k1r5/8/8/1pP5/8/2K5/8/8 w - - 0 1*"
+        )
 
     def test_position_5(self):
         self.stockfish.send_command("position fen k1r5/8/8/PpP5/8/2K5/8/8 w - b6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k1r5/8/8/PpP5/8/2K5/8/8 w - b6 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k1r5/8/8/PpP5/8/2K5/8/8 w - b6 0 1*"
+        )
 
     def test_position_6(self):
         self.stockfish.send_command("position fen k1r5/8/8/PpP5/2K5/8/8/8 w - b6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k1r5/8/8/PpP5/2K5/8/8/8 w - b6 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k1r5/8/8/PpP5/2K5/8/8/8 w - b6 0 1*"
+        )
 
     def test_position_7(self):
         self.stockfish.send_command("position fen k7/4b3/8/PpP5/1K6/8/8/8 w - b6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k7/4b3/8/PpP5/1K6/8/8/8 w - b6 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k7/4b3/8/PpP5/1K6/8/8/8 w - b6 0 1*"
+        )
 
     def test_position_8(self):
         self.stockfish.send_command("position fen k7/b5b1/8/2PpP3/3K4/8/8/8 w - d6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k7/b5b1/8/2PpP3/3K4/8/8/8 w - - 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k7/b5b1/8/2PpP3/3K4/8/8/8 w - - 0 1*"
+        )
 
     def test_position_9(self):
         self.stockfish.send_command("position fen k7/8/8/r2pPK2/8/8/8/8 w - d6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k7/8/8/r2pPK2/8/8/8/8 w - - 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k7/8/8/r2pPK2/8/8/8/8 w - - 0 1*"
+        )
 
     def test_position_10(self):
         self.stockfish.send_command("position fen k7/8/8/r1PpPK2/8/8/8/8 w - d6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*k7/8/8/r1PpPK2/8/8/8/8 w - d6 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*k7/8/8/r1PpPK2/8/8/8/8 w - d6 0 1*"
+        )
 
     def test_position_11(self):
         self.stockfish.send_command("position fen kb6/8/8/3pP3/5K2/8/8/8 w - d6 0 1")
         self.stockfish.send_command("d")
 
-        self.stockfish.expect_for_line_matching("Fen*", "*kb6/8/8/3pP3/5K2/8/8/8 w - d6 0 1*")
+        self.stockfish.expect_for_line_matching(
+            "Fen*", "*kb6/8/8/3pP3/5K2/8/8/8 w - d6 0 1*"
+        )
 
     def test_position_find_draw(self):
-        self.stockfish.send_command("position fen q4kb1/3Q2nq/8/r3PpK1/2n5/7q/8/q7 w - f6 0 1 moves d7c8 f8f7 c8d7 f7f8 d7d8 f8f7")
+        self.stockfish.send_command(
+            "position fen q4kb1/3Q2nq/8/r3PpK1/2n5/7q/8/q7 w - f6 0 1 moves d7c8 f8f7 c8d7 f7f8 d7d8 f8f7"
+        )
         self.stockfish.send_command("go nodes 10000")
 
         def check_output(output):
@@ -763,6 +818,7 @@ class TestEnPassantSanitization(metaclass=OrderedClassMembers):
 
         self.stockfish.check_output(check_output)
         self.stockfish.expect("bestmove d8d7*")
+
 
 class TestInvalidFEN(metaclass=OrderedClassMembers):
     def beforeEach(self):
@@ -773,7 +829,9 @@ class TestInvalidFEN(metaclass=OrderedClassMembers):
         self.stockfish.clear_output()
 
     def _expect_critical(self, fen):
-        self.stockfish = Stockfish(f"position fen {fen}".split(" "), True, expect_failure=True)
+        self.stockfish = Stockfish(
+            f"position fen {fen}".split(" "), True, expect_failure=True
+        )
         assert self.stockfish.process.returncode != 0
         assert "CRITICAL ERROR" in self.stockfish.process.stdout
 
@@ -781,10 +839,14 @@ class TestInvalidFEN(metaclass=OrderedClassMembers):
         self._expect_critical("8/8/8/8/8/8/8/8 w - - 0 1")
 
     def test_invalid_piece(self):
-        self._expect_critical("rnbqkbnr/pppXpppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+        self._expect_critical(
+            "rnbqkbnr/pppXpppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        )
 
     def test_invalid_side_to_move(self):
-        self._expect_critical("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR x KQkq - 0 1")
+        self._expect_critical(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR x KQkq - 0 1"
+        )
 
     def test_pawns_on_back_rank(self):
         self._expect_critical("pppppppp/8/8/8/8/8/8/4K2k w - - 0 1")
@@ -793,12 +855,20 @@ class TestInvalidFEN(metaclass=OrderedClassMembers):
         self._expect_critical("9/8/8/8/8/8/8/8 w - - 0 1")
 
     def test_too_many_castling_rights(self):
-        self._expect_critical("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkqq - 0 1")
-        self._expect_critical("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAAha - 0 1")
+        self._expect_critical(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkqq - 0 1"
+        )
+        self._expect_critical(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAAha - 0 1"
+        )
 
     def test_invalid_castling_right(self):
-        self._expect_critical("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkx - 0 1")
-        self._expect_critical("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAh- - 0 1")
+        self._expect_critical(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkx - 0 1"
+        )
+        self._expect_critical(
+            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAh- - 0 1"
+        )
 
 
 class TestInvalidOptions(metaclass=OrderedClassMembers):
@@ -832,11 +902,15 @@ class TestInvalidOptions(metaclass=OrderedClassMembers):
     # Warn on bogus NUMA configs
     def test_numa_garbage(self):
         self.stockfish.send_command("setoption name NumaPolicy value zzz")
-        self.stockfish.expect("*NumaPolicy: invalid value 'zzz', keeping previous config.*")
+        self.stockfish.expect(
+            "*NumaPolicy: invalid value 'zzz', keeping previous config.*"
+        )
 
     def test_numa_malformed_range(self):
         self.stockfish.send_command("setoption name NumaPolicy value 0-")
-        self.stockfish.expect("*NumaPolicy: invalid value '0-', keeping previous config.*")
+        self.stockfish.expect(
+            "*NumaPolicy: invalid value '0-', keeping previous config.*"
+        )
 
     def test_numa_overflow(self):
         self.stockfish.send_command(
@@ -858,7 +932,9 @@ class TestBenchFile(metaclass=OrderedClassMembers):
     def _bench(self, name, content, expect_failure=False):
         with open(name, "w") as f:
             f.write(content)
-        self.stockfish = Stockfish(f"bench 16 1 4 {name} depth".split(" "), True, expect_failure=expect_failure)
+        self.stockfish = Stockfish(
+            f"bench 16 1 4 {name} depth".split(" "), True, expect_failure=expect_failure
+        )
 
     def test_valid_file(self):
         self._bench("good.epd", "4k3/8/4K3/8/8/8/8/8 w - - 0 1\n")
@@ -876,7 +952,9 @@ class TestBenchFile(metaclass=OrderedClassMembers):
 
     def test_missing_file(self):
         self.stockfish = Stockfish(
-            "bench 16 1 4 does_not_exist.epd depth".split(" "), True, expect_failure=True
+            "bench 16 1 4 does_not_exist.epd depth".split(" "),
+            True,
+            expect_failure=True,
         )
         assert self.stockfish.process.returncode != 0
 

@@ -198,7 +198,7 @@ class SharedMemoryBackend {
     static constexpr DWORD IS_INITIALIZED_VALUE = 1;
 
     SharedMemoryBackend() :
-        status(Status::NotInitialized) {}
+        status(Status::NotInitialized) { }
 
     SharedMemoryBackend(const std::string& shm_name, const T& value) :
         status(Status::NotInitialized) {
@@ -399,7 +399,7 @@ class SharedMemoryBackend {
     SharedMemoryBackend() = default;
 
     SharedMemoryBackend(const std::string& shm_name, const T& value) :
-        shm1(shm::create_shared<T>(shm_name, value)) {}
+        shm1(shm::create_shared<T>(shm_name, value)) { }
 
     void* get() const {
         const T* ptr = &shm1->get();
@@ -441,7 +441,7 @@ class SharedMemoryBackend {
     SharedMemoryBackend() = default;
 
     SharedMemoryBackend([[maybe_unused]] const std::string& shm_name,
-                        [[maybe_unused]] const T&           value) {}
+                        [[maybe_unused]] const T&           value) { }
 
     void* get() const { return nullptr; }
 
@@ -461,7 +461,7 @@ struct SharedMemoryBackendFallback {
     SharedMemoryBackendFallback() = default;
 
     SharedMemoryBackendFallback(const std::string&, const T& value) :
-        fallback_object(make_unique_large_page<T>(value)) {}
+        fallback_object(make_unique_large_page<T>(value)) { }
 
     void* get() const { return fallback_object.get(); }
 
@@ -469,7 +469,7 @@ struct SharedMemoryBackendFallback {
     SharedMemoryBackendFallback& operator=(const SharedMemoryBackendFallback&) = delete;
 
     SharedMemoryBackendFallback(SharedMemoryBackendFallback&& other) noexcept :
-        fallback_object(std::move(other.fallback_object)) {}
+        fallback_object(std::move(other.fallback_object)) { }
 
     SharedMemoryBackendFallback& operator=(SharedMemoryBackendFallback&& other) noexcept {
         fallback_object = std::move(other.fallback_object);
@@ -546,7 +546,7 @@ struct SystemWideSharedConstant {
     SystemWideSharedConstant& operator=(const SystemWideSharedConstant&) = delete;
 
     SystemWideSharedConstant(SystemWideSharedConstant&& other) noexcept :
-        backend(std::move(other.backend)) {}
+        backend(std::move(other.backend)) { }
 
     SystemWideSharedConstant& operator=(SystemWideSharedConstant&& other) noexcept {
         backend = std::move(other.backend);

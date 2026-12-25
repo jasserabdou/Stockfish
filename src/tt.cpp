@@ -163,7 +163,7 @@ u8 TTEntry::relative_age(const u8 curr_generation) const {
 // TTWriter is but a very thin wrapper around the pointer
 TTWriter::TTWriter(Cluster* cl, int idx) :
     cluster(cl),
-    index(idx) {}
+    index(idx) { }
 
 // Flag a TTEntry as useless (decrementing the stored depth by the given penalty)
 void TTWriter::penalize(int penalty) {

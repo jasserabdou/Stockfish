@@ -54,14 +54,12 @@ class EPD:
     @staticmethod
     def create_bench_epd():
         with open(f"{os.path.join(PATH,'bench_tmp.epd')}", "w") as f:
-            f.write(
-                """
+            f.write("""
 Rn6/1rbq1bk1/2p2n1p/2Bp1p2/3Pp1pP/1N2P1P1/2Q1NPB1/6K1 w - - 2 26
 rnbqkb1r/ppp1pp2/5n1p/3p2p1/P2PP3/5P2/1PP3PP/RNBQKBNR w KQkq - 0 3
 3qnrk1/4bp1p/1p2p1pP/p2bN3/1P1P1B2/P2BQ3/5PP1/4R1K1 w - - 9 28
 r4rk1/1b2ppbp/pq4pn/2pp1PB1/1p2P3/1P1P1NN1/1PP3PP/R2Q1RK1 w - - 0 13
-"""
-            )
+""")
 
     @staticmethod
     def delete_bench_epd():
@@ -114,9 +112,10 @@ class TimeoutException(Exception):
         self.message = message
         self.timeout = timeout
 
+
 class UnexpectedOutputException(Exception):
     def __init__(self, actual: str, expected: str):
-        self.actual   = actual
+        self.actual = actual
         self.expected = expected
 
 
@@ -208,7 +207,7 @@ class MiniTestFramework:
 
             if isinstance(e, UnexpectedOutputException):
                 self.print_failure(
-                    f" {method} encountered unexpected output: \"{e.actual}\" when output matching \"{e.expected}\" was expected"
+                    f' {method} encountered unexpected output: "{e.actual}" when output matching "{e.expected}" was expected'
                 )
 
             if isinstance(e, AssertionError):
